@@ -212,8 +212,8 @@ def train_model():
     model = Pipeline([
         ("preprocessor", preprocessor),
         ("classifier", RandomForestClassifier(
-            n_estimators=50,
-            max_depth=15,
+            n_estimators=80,
+            max_depth=20,
             class_weight="balanced",
             random_state=42,
             n_jobs=-1
