@@ -1,3 +1,4 @@
+import joblib
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -174,64 +175,20 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ================= TRAIN MODEL =================
+# ================= LOAD MODEL TERBAIK =================
+
 @st.cache_resource
-def train_model():
-    df = pd.read_csv("adult.csv", skipinitialspace=True)
-
-    df.replace("?", np.nan, inplace=True)
-    df = df.drop_duplicates().reset_index(drop=True)
-
-    if "Education" in df.columns:
-        df.drop(columns=["Education"], inplace=True)
-
-    X = df.drop(columns=["Income"])
-    y = df["Income"].map({"<=50K": 0, ">50K": 1})
-
-    numeric_features = X.select_dtypes(
-        include=np.number
-    ).columns.tolist()
-
-    categorical_features = X.select_dtypes(
-        exclude=np.number
-    ).columns.tolist()
-
-    preprocessor = ColumnTransformer(transformers=[
-        ("num", Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler())
-        ]), numeric_features),
-
-        ("cat", Pipeline([
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("onehot", OneHotEncoder(handle_unknown="ignore"))
-        ]), categorical_features)
-    ])
-
-    model = Pipeline([
-        ("preprocessor", preprocessor),
-        ("classifier", RandomForestClassifier(
-            n_estimators=50,
-            max_depth=15,
-            class_weight="balanced",
-            random_state=42,
-            n_jobs=-1
-        ))
-    ])
-
-    model.fit(X, y)
+def load_model():
+    model = joblib.load("best_income_pipeline.joblib")
     return model
 
-
 try:
-    with st.spinner("Menyiapkan model prediksi..."):
-        model = train_model()
+    with st.spinner("Memuat model terbaik..."):
+        model = load_model()
 
 except Exception as e:
-    st.error(f"Gagal memuat model atau dataset: {e}")
+    st.error(f"Gagal memuat model: {e}")
     st.stop()
-
-
 # ================= INPUT FORM =================
 st.markdown(
     '<div class="section-title">Data Individu</div>',
